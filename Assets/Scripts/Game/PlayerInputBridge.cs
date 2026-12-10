@@ -48,8 +48,12 @@ namespace Afterimage
             if ((p - lastPointer).sqrMagnitude > 4f) { stickAiming = false; lastPointer = p; }
         }
 
+        // Test hook: automated play-throughs drive the player through this instead of devices.
+        public System.Func<Vector2, DuelistInput> Override;
+
         public DuelistInput ReadTick(Vector2 selfPosition)
         {
+            if (Override != null) return Override(selfPosition);
             var i = new DuelistInput
             {
                 Move = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f),

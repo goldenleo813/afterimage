@@ -93,6 +93,7 @@ namespace Afterimage
         public float DashLeft, DashReady, FireReady, Invulnerable;
         public Vector2 DashDir;
         public readonly SampledWorldline Path;
+        public readonly SampledWorldline AimPath;   // aim direction over time, so its past aim can be shown too
         public readonly IWorldline Worldline;     // "always existed" at the spawn point before the round
 
         public bool Alive => Hp > 0;
@@ -104,6 +105,7 @@ namespace Afterimage
             Position = spawn;
             Aim = aim;
             Path = new SampledWorldline(Arena.Dt, Arena.TickRate * 12);
+            AimPath = new SampledWorldline(Arena.Dt, Arena.TickRate * 12);
             Worldline = new SpawnedWorldline(Path, double.NegativeInfinity);
         }
     }
@@ -141,7 +143,7 @@ namespace Afterimage
         {
             Duelists[0] = new Duelist(0, SpawnYou, Vector2.right);
             Duelists[1] = new Duelist(1, SpawnFoe, Vector2.left);
-            foreach (var d in Duelists) d.Path.Record(0.0, d.Position);
+            foreach (var d in Duelists) { d.Path.Record(0.0, d.Position); d.AimPath.Record(0.0, d.Aim); }
         }
 
         public Duelist Opponent(int i) => Duelists[1 - i];
@@ -153,7 +155,7 @@ namespace Afterimage
             StepDuelist(Duelists[0], InputsEnabled ? you : default);
             StepDuelist(Duelists[1], InputsEnabled ? foe : default);
             StepBullets();
-            foreach (var d in Duelists) d.Path.Record(Time, d.Position);
+            foreach (var d in Duelists) { d.Path.Record(Time, d.Position); d.AimPath.Record(Time, d.Aim); }
             // Events older than the longest possible light delay can no longer be news to anyone.
             Events.RemoveAll(e => Time - e.Time > 10.0);
             Bullets.RemoveAll(b => !b.Alive && Time - b.DiedAt > 10.0);
