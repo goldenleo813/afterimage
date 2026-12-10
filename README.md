@@ -4,6 +4,8 @@ A top-down 2D duel where **light is slow**: it travels at 8 m/s, about twice as 
 Everything you see of your opponent has already happened. You aim at where they *will* be,
 from an image of where they *were*.
 
+**▶ Play in your browser: [goldenleo813.itch.io/afterimage](https://goldenleo813.itch.io/afterimage)**
+
 ![Duel](docs/images/duel.png)
 
 ## How it plays
